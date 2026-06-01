@@ -1,0 +1,46 @@
+# =========================
+# STM32CubeIDE
+# =========================
+
+# Build folders
+Debug/
+Release/
+
+# Build outputs
+*.elf
+*.hex
+*.bin
+*.map
+*.list
+*.o
+*.d
+*.su
+
+# Linker outputs
+*.ld.bak
+
+# Eclipse metadata
+.metadata/
+
+# Eclipse generated files
+.settings/language.settings.xml
+
+# CDT generated files
+*.launch
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# STM32CubeIDE generated cache/index files
+.cache/
+
