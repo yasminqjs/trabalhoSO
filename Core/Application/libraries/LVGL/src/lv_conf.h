@@ -185,7 +185,7 @@
 #if LV_USE_GPU_STM32_DMA2D
     /*Must be defined to include path of CMSIS header of target processor
     e.g. "stm32f7xx.h" or "stm32f4xx.h"*/
-    #define LV_GPU_DMA2D_CMSIS_INCLUDE "stm32h7xx.h"
+    #define LV_GPU_DMA2D_CMSIS_INCLUDE "stm32f7xx.h"
 #endif
 
 /*Enable RA6M3 G2D GPU*/
