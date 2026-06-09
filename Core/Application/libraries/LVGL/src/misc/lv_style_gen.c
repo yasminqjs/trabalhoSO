@@ -536,10 +536,10 @@ void lv_style_set_text_opa(lv_style_t * style, lv_opa_t value)
     lv_style_set_prop(style, LV_STYLE_TEXT_OPA, v);
 }
 
-void lv_style_set_text_font(lv_style_t * style, const lv_font_size_t value)
+void lv_style_set_text_font(lv_style_t * style, const lv_font_t * value)
 {
     lv_style_value_t v = {
-        .num = value
+        .ptr = value
     };
     lv_style_set_prop(style, LV_STYLE_TEXT_FONT, v);
 }

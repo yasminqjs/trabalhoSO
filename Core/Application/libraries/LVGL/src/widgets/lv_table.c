@@ -33,7 +33,7 @@ static void lv_table_constructor(const lv_obj_class_t * class_p, lv_obj_t * obj)
 static void lv_table_destructor(const lv_obj_class_t * class_p, lv_obj_t * obj);
 static void lv_table_event(const lv_obj_class_t * class_p, lv_event_t * e);
 static void draw_main(lv_event_t * e);
-static lv_coord_t get_row_height(lv_obj_t * obj, uint16_t row_id, const lv_font_size_t font,
+static lv_coord_t get_row_height(lv_obj_t * obj, uint16_t row_id, const lv_font_t * font,
                                  lv_coord_t letter_space, lv_coord_t line_space,
                                  lv_coord_t cell_left, lv_coord_t cell_right, lv_coord_t cell_top, lv_coord_t cell_bottom);
 static void refr_size_form_row(lv_obj_t * obj, uint32_t start_row);
@@ -830,7 +830,7 @@ static void draw_main(lv_event_t * e)
                 bool crop = ctrl & LV_TABLE_CELL_CTRL_TEXT_CROP ? true : false;
                 if(crop) txt_flags = LV_TEXT_FLAG_EXPAND;
 
-                lv_txt_get_size(&txt_size, table->cell_data[cell]->txt, label_dsc_def.font_size,
+                lv_txt_get_size(&txt_size, table->cell_data[cell]->txt, label_dsc_def.font,
                                 label_dsc_act.letter_space, label_dsc_act.line_space,
                                 lv_area_get_width(&txt_area), txt_flags);
 
@@ -870,7 +870,7 @@ static void refr_size_form_row(lv_obj_t * obj, uint32_t start_row)
 
     lv_coord_t letter_space = lv_obj_get_style_text_letter_space(obj, LV_PART_ITEMS);
     lv_coord_t line_space = lv_obj_get_style_text_line_space(obj, LV_PART_ITEMS);
-    const lv_font_size_t font = lv_obj_get_style_text_font(obj, LV_PART_ITEMS);
+    const lv_font_t * font = lv_obj_get_style_text_font(obj, LV_PART_ITEMS);
 
     const lv_coord_t minh = lv_obj_get_style_min_height(obj, LV_PART_ITEMS);
     const lv_coord_t maxh = lv_obj_get_style_max_height(obj, LV_PART_ITEMS);
@@ -896,7 +896,7 @@ static void refr_cell_size(lv_obj_t * obj, uint32_t row, uint32_t col)
 
     lv_coord_t letter_space = lv_obj_get_style_text_letter_space(obj, LV_PART_ITEMS);
     lv_coord_t line_space = lv_obj_get_style_text_line_space(obj, LV_PART_ITEMS);
-    const lv_font_size_t font = lv_obj_get_style_text_font(obj, LV_PART_ITEMS);
+    const lv_font_t * font = lv_obj_get_style_text_font(obj, LV_PART_ITEMS);
 
     const lv_coord_t minh = lv_obj_get_style_min_height(obj, LV_PART_ITEMS);
     const lv_coord_t maxh = lv_obj_get_style_max_height(obj, LV_PART_ITEMS);
@@ -921,7 +921,7 @@ static void refr_cell_size(lv_obj_t * obj, uint32_t row, uint32_t col)
     }
 }
 
-static lv_coord_t get_row_height(lv_obj_t * obj, uint16_t row_id, const lv_font_size_t font,
+static lv_coord_t get_row_height(lv_obj_t * obj, uint16_t row_id, const lv_font_t * font,
                                  lv_coord_t letter_space, lv_coord_t line_space,
                                  lv_coord_t cell_left, lv_coord_t cell_right, lv_coord_t cell_top, lv_coord_t cell_bottom)
 {

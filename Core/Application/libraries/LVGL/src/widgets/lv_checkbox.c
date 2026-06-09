@@ -162,7 +162,7 @@ static void lv_checkbox_event(const lv_obj_class_t * class_p, lv_event_t * e)
         lv_point_t * p = lv_event_get_param(e);
         lv_checkbox_t * cb = (lv_checkbox_t *)obj;
 
-        const lv_font_size_t font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+        const lv_font_t * font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
         lv_coord_t font_h = lv_font_get_line_height(font);
         lv_coord_t line_space = lv_obj_get_style_text_line_space(obj, LV_PART_MAIN);
         lv_coord_t letter_space = lv_obj_get_style_text_letter_space(obj, LV_PART_MAIN);
@@ -198,7 +198,7 @@ static void lv_checkbox_draw(lv_event_t * e)
     lv_checkbox_t * cb = (lv_checkbox_t *)obj;
 
     lv_draw_ctx_t * draw_ctx = lv_event_get_draw_ctx(e);
-    const lv_font_size_t font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+    const lv_font_t * font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
     lv_coord_t font_h = lv_font_get_line_height(font);
 
     lv_coord_t bg_border = lv_obj_get_style_border_width(obj, LV_PART_MAIN);

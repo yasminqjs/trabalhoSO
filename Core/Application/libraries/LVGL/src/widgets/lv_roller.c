@@ -192,7 +192,7 @@ void lv_roller_set_visible_row_count(lv_obj_t * obj, uint8_t row_cnt)
 {
     LV_ASSERT_OBJ(obj, MY_CLASS);
 
-    const lv_font_size_t font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+    const lv_font_t * font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
     lv_coord_t line_space = lv_obj_get_style_text_line_space(obj, LV_PART_MAIN);
     lv_coord_t border_width = lv_obj_get_style_border_width(obj, LV_PART_MAIN);
     lv_obj_set_height(obj, (lv_font_get_line_height(font) + line_space) * row_cnt + 2 * border_width);
@@ -347,7 +347,7 @@ static void lv_roller_event(const lv_obj_class_t * class_p, lv_event_t * e)
         lv_indev_get_vect(indev, &p);
         if(p.y) {
             lv_obj_t * label = get_label(obj);
-            lv_obj_set_y(label, lv_obj_get_y(label) + p.y);
+            lv_obj_set_y(label, lv_obj_get_y_aligned(label) + p.y);
             roller->moved = 1;
         }
     }
@@ -476,26 +476,31 @@ static void draw_main(lv_event_t * e)
             if(lv_label_get_recolor(label)) label_dsc.flag |= LV_TEXT_FLAG_RECOLOR;
 
             /*Get the size of the "selected text"*/
-            lv_point_t res_p;
-            lv_txt_get_size(&res_p, lv_label_get_text(label), label_dsc.font_size, label_dsc.letter_space, label_dsc.line_space,
-                            lv_obj_get_width(obj), LV_TEXT_FLAG_EXPAND);
+            lv_point_t label_sel_size;
+            lv_txt_get_size(&label_sel_size, lv_label_get_text(label), label_dsc.font, label_dsc.letter_space,
+                            label_dsc.line_space, lv_obj_get_width(obj), LV_TEXT_FLAG_EXPAND);
 
             /*Move the selected label proportionally with the background label*/
             lv_coord_t roller_h = lv_obj_get_height(obj);
-            int32_t label_y_prop = label->coords.y1 - (roller_h / 2 +
-                                                       obj->coords.y1); /*label offset from the middle line of the roller*/
-            label_y_prop = (label_y_prop * 16384) / lv_obj_get_height(
-                               label); /*Proportional position from the middle line (upscaled by << 14)*/
+            const lv_font_t * normal_label_font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+            /*label offset from the middle line of the roller*/
+            int32_t label_y_prop = (label->coords.y1 + normal_label_font->line_height / 2) - (roller_h / 2 + obj->coords.y1);
 
-            /*Apply a correction with different line heights*/
-            lv_font_size_t normal_label_font_size = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
-            lv_coord_t corr = (label_dsc.font_size - normal_label_font_size) / 2;
+            /*Proportional position from the middle line.
+             *Will be 0 for the first option, and 1 for the last option (upscaled by << 14)*/
+            lv_coord_t remain_h = lv_obj_get_height(label) - normal_label_font->line_height;
+            if(remain_h > 0) {
+                label_y_prop = (label_y_prop << 14) / remain_h;
+            }
+
+            /*We don't want the selected label start and end exactly where the normal label is as
+             *a larger font won't centered on selected area.*/
+            int32_t corr = label_dsc.font->line_height;
 
             /*Apply the proportional position to the selected text*/
-            res_p.y -= corr;
             int32_t label_sel_y = roller_h / 2 + obj->coords.y1;
-            label_sel_y += (label_y_prop * res_p.y) >> 14;
-            label_sel_y -= corr;
+            label_sel_y += ((label_sel_size.y - corr) * label_y_prop) >> 14;
+            label_sel_y -= corr / 2;
 
             lv_coord_t bwidth = lv_obj_get_style_border_width(obj, LV_PART_MAIN);
             lv_coord_t pleft = lv_obj_get_style_pad_left(obj, LV_PART_MAIN);
@@ -506,7 +511,7 @@ static void draw_main(lv_event_t * e)
             label_sel_area.x1 = obj->coords.x1 + pleft + bwidth;
             label_sel_area.y1 = label_sel_y;
             label_sel_area.x2 = obj->coords.x2 - pright - bwidth;
-            label_sel_area.y2 = label_sel_area.y1 + res_p.y;
+            label_sel_area.y2 = label_sel_area.y1 + label_sel_size.y;
 
             label_dsc.flag |= LV_TEXT_FLAG_EXPAND;
             const lv_area_t * clip_area_ori = draw_ctx->clip_area;
@@ -570,8 +575,8 @@ static void draw_label(lv_event_t * e)
 static void get_sel_area(lv_obj_t * obj, lv_area_t * sel_area)
 {
 
-    const lv_font_size_t font_main = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
-    const lv_font_size_t font_sel = lv_obj_get_style_text_font(obj, LV_PART_SELECTED);
+    const lv_font_t * font_main = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+    const lv_font_t * font_sel = lv_obj_get_style_text_font(obj, LV_PART_SELECTED);
     lv_coord_t font_main_h        = lv_font_get_line_height(font_main);
     lv_coord_t font_sel_h        = lv_font_get_line_height(font_sel);
     lv_coord_t line_space = lv_obj_get_style_text_line_space(obj, LV_PART_MAIN);
@@ -611,7 +616,7 @@ static void refr_position(lv_obj_t * obj, lv_anim_enable_t anim_en)
     }
 
     lv_roller_t * roller = (lv_roller_t *)obj;
-    const lv_font_size_t font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+    const lv_font_t * font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
     lv_coord_t line_space = lv_obj_get_style_text_line_space(obj, LV_PART_MAIN);
     lv_coord_t font_h              = lv_font_get_line_height(font);
     lv_coord_t h                   = lv_obj_get_content_height(obj);
@@ -694,7 +699,7 @@ static lv_res_t release_handler(lv_obj_t * obj)
         }
         else {
             /*If dragged then align the list to have an element in the middle*/
-            const lv_font_size_t font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+            const lv_font_t * font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
             lv_coord_t line_space = lv_obj_get_style_text_line_space(obj, LV_PART_MAIN);
             lv_coord_t font_h              = lv_font_get_line_height(font);
 
@@ -736,7 +741,7 @@ static void inf_normalize(lv_obj_t * obj)
         roller->sel_opt_id_ori += (LV_ROLLER_INF_PAGES / 2) * real_id_cnt; /*Select the middle page*/
 
         /*Move to the new id*/
-        const lv_font_size_t font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+        const lv_font_t * font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
         lv_coord_t line_space = lv_obj_get_style_text_line_space(obj, LV_PART_MAIN);
         lv_coord_t font_h              = lv_font_get_line_height(font);
         lv_coord_t h                   = lv_obj_get_content_height(obj);
@@ -760,7 +765,7 @@ static lv_coord_t get_selected_label_width(const lv_obj_t * obj)
     lv_obj_t * label = get_label(obj);
     if(label == NULL) return 0;
 
-    const lv_font_size_t font = lv_obj_get_style_text_font(obj, LV_PART_SELECTED);
+    const lv_font_t * font = lv_obj_get_style_text_font(obj, LV_PART_SELECTED);
     lv_coord_t letter_space = lv_obj_get_style_text_letter_space(obj, LV_PART_SELECTED);
     const char * txt = lv_label_get_text(label);
     lv_point_t size;

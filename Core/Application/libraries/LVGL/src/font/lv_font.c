@@ -8,18 +8,37 @@
  *********************/
 
 #include "lv_font.h"
-#include "gl_true_type.h"
+#include "../misc/lv_utils.h"
+#include "../misc/lv_log.h"
+#include "../misc/lv_assert.h"
 
-extern const uint8_t System_Font[];
-gl_font_t default_font;
+/*********************
+ *      DEFINES
+ *********************/
 
-const lv_font_size_t lv_font_tt = 16;
+/**********************
+ *      TYPEDEFS
+ **********************/
 
-void initTTfont()
-{
-    stbtt_InitFont(&default_font, System_Font, 0);
-}
+/**********************
+ *  STATIC PROTOTYPES
+ **********************/
 
+/**********************
+ *  STATIC VARIABLES
+ **********************/
+
+/**********************
+ * GLOBAL PROTOTYPES
+ **********************/
+
+/**********************
+ *      MACROS
+ **********************/
+
+/**********************
+ *   GLOBAL FUNCTIONS
+ **********************/
 
 /**
  * Return with the bitmap of a font.
@@ -27,22 +46,10 @@ void initTTfont()
  * @param letter a UNICODE character code
  * @return pointer to the bitmap of the letter
  */
-const uint8_t * lv_font_get_glyph_bitmap(const lv_font_size_t font_size, uint32_t unicode_letter)
+const uint8_t * lv_font_get_glyph_bitmap(const lv_font_t * font_p, uint32_t letter)
 {
-    static uint8_t buffer[130*130];
-    static stbtt__bitmap bitmap;
-    bitmap.pixels = buffer;
-
-    float scale = stbtt_ScaleForPixelHeight(&default_font, font_size);
-    int g1 = stbtt_FindGlyphIndex(&default_font, (int)unicode_letter);
-    int x1, y1, x2, y2;
-    stbtt_GetGlyphBitmapBoxSubpixel(&default_font, g1, scale, &x1, &y1, &x2, &y2);
-    int w, h;
-    w = x2 - x1 + 1;
-    h = y2 - y1 + 1;
-    stbtt_MakeGlyphBitmapSubpixel(&default_font, &bitmap, w, h, w, scale, g1);
-
-    return buffer; /*Or NULL if not found*/
+    LV_ASSERT_NULL(font_p);
+    return font_p->get_glyph_bitmap(font_p, letter);
 }
 
 /**
@@ -54,49 +61,69 @@ const uint8_t * lv_font_get_glyph_bitmap(const lv_font_size_t font_size, uint32_
  * @return true: descriptor is successfully loaded into `dsc_out`.
  *         false: the letter was not found, no data is loaded to `dsc_out`
  */
-bool lv_font_get_glyph_dsc(const lv_font_size_t font_size, lv_font_glyph_dsc_t * dsc_out, uint32_t unicode_letter,
-                           uint32_t unicode_letter_next)
+bool lv_font_get_glyph_dsc(const lv_font_t * font_p, lv_font_glyph_dsc_t * dsc_out, uint32_t letter,
+                           uint32_t letter_next)
 {
-    if(unicode_letter < 0x20 ||
-        unicode_letter == 0xf8ff || /*LV_SYMBOL_DUMMY*/
-                                        unicode_letter == 0x200c) { /*ZERO WIDTH NON-JOINER*/
-        dsc_out->box_w = 0;
-        dsc_out->adv_w = 0;
-        dsc_out->box_h = 0;                                /*height of the bitmap in [px]*/
-        dsc_out->ofs_x = 0;                                           /*X offset of the bitmap in [pf]*/
-        dsc_out->ofs_y = 0;                                           /*Y offset of the bitmap in [pf]*/
-        dsc_out->bpp   = 8;
-        dsc_out->is_placeholder = false;
+
+    LV_ASSERT_NULL(font_p);
+    LV_ASSERT_NULL(dsc_out);
+
+#if LV_USE_FONT_PLACEHOLDER
+    const lv_font_t * placeholder_font = NULL;
+#endif
+
+    const lv_font_t * f = font_p;
+
+    dsc_out->resolved_font = NULL;
+
+    while(f) {
+        bool found = f->get_glyph_dsc(f, dsc_out, letter, letter_next);
+        if(found) {
+            if(!dsc_out->is_placeholder) {
+                dsc_out->resolved_font = f;
+                return true;
+            }
+#if LV_USE_FONT_PLACEHOLDER
+            else if(placeholder_font == NULL) {
+                placeholder_font = f;
+            }
+#endif
+        }
+        f = f->fallback;
+    }
+
+#if LV_USE_FONT_PLACEHOLDER
+    if(placeholder_font != NULL) {
+        placeholder_font->get_glyph_dsc(placeholder_font, dsc_out, letter, letter_next);
+        dsc_out->resolved_font = placeholder_font;
         return true;
     }
+#endif
 
-
-    float scale = stbtt_ScaleForPixelHeight(&default_font, font_size);
-    int g1 = stbtt_FindGlyphIndex(&default_font, (int)unicode_letter);
-    int x1, y1, x2, y2;
-
-    stbtt_GetGlyphBitmapBoxSubpixel(&default_font, g1, scale, &x1, &y1, &x2, &y2);
-    int g2 = 0;
-    if(unicode_letter_next != 0) {
-        g2 = stbtt_FindGlyphIndex(&default_font, (int)unicode_letter_next);
+    if(letter < 0x20 ||
+       letter == 0xf8ff || /*LV_SYMBOL_DUMMY*/
+       letter == 0x200c) { /*ZERO WIDTH NON-JOINER*/
+        dsc_out->box_w = 0;
+        dsc_out->adv_w = 0;
     }
-    int advw, lsb;
-    stbtt_GetGlyphHMetrics(&default_font, g1, &advw, &lsb);
-    int k = stbtt_GetGlyphKernAdvance(&default_font, g1, g2);
-    dsc_out->adv_w = (uint16_t)floor((((float)advw + (float)k) * scale) +
-                                      0.5f); /*Horizontal space required by the glyph in [px]*/
+    else {
+#if LV_USE_FONT_PLACEHOLDER
+        dsc_out->box_w = font_p->line_height / 2;
+        dsc_out->adv_w = dsc_out->box_w + 2;
+#else
+        dsc_out->box_w = 0;
+        dsc_out->adv_w = 0;
+#endif
+    }
 
-    dsc_out->adv_w = (uint16_t)floor((((float)advw + (float)k) * scale) +
-                                      0.5f); /*Horizontal space required by the glyph in [px]*/
-    dsc_out->box_w = (x2 - x1 + 1);                                /*width of the bitmap in [px]*/
-    dsc_out->box_h = (y2 - y1 + 1);                                /*height of the bitmap in [px]*/
-    dsc_out->ofs_x = x1;                                           /*X offset of the bitmap in [pf]*/
-    dsc_out->ofs_y = -y2; /*Y offset of the bitmap measured from the as line*/
-    dsc_out->bpp = 8;     /*Bits per pixel: 1/2/4/8*/
-    dsc_out->is_placeholder = false;
-    dsc_out->resolved_font = font_size;
+    dsc_out->resolved_font = NULL;
+    dsc_out->box_h = font_p->line_height;
+    dsc_out->ofs_x = 0;
+    dsc_out->ofs_y = 0;
+    dsc_out->bpp   = 1;
+    dsc_out->is_placeholder = true;
 
-    return true;          /*true: glyph found; false: glyph was not found*/
+    return false;
 }
 
 /**
@@ -106,11 +133,14 @@ bool lv_font_get_glyph_dsc(const lv_font_size_t font_size, lv_font_glyph_dsc_t *
  * @param letter_next the next letter after `letter`. Used for kerning
  * @return the width of the glyph
  */
-uint16_t lv_font_get_glyph_width(const lv_font_size_t font, uint32_t letter, uint32_t letter_next)
+uint16_t lv_font_get_glyph_width(const lv_font_t * font, uint32_t letter, uint32_t letter_next)
 {
+    LV_ASSERT_NULL(font);
     lv_font_glyph_dsc_t g;
     lv_font_get_glyph_dsc(font, &g, letter, letter_next);
     return g.adv_w;
 }
 
-
+/**********************
+ *   STATIC FUNCTIONS
+ **********************/

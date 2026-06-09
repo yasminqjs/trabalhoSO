@@ -99,7 +99,7 @@ lv_obj_t * lv_msgbox_create(lv_obj_t * parent, const char * title, const char * 
         lv_obj_add_event_cb(mbox->close_btn, msgbox_close_click_event_cb, LV_EVENT_CLICKED, NULL);
         lv_obj_t * label = lv_label_create(mbox->close_btn);
         lv_label_set_text(label, LV_SYMBOL_CLOSE);
-        const lv_font_size_t font = lv_obj_get_style_text_font(mbox->close_btn, LV_PART_MAIN);
+        const lv_font_t * font = lv_obj_get_style_text_font(mbox->close_btn, LV_PART_MAIN);
         lv_coord_t close_btn_size = lv_font_get_line_height(font) + LV_DPX(10);
         lv_obj_set_size(mbox->close_btn, close_btn_size, close_btn_size);
         lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
@@ -128,7 +128,7 @@ lv_obj_t * lv_msgbox_create(lv_obj_t * parent, const char * title, const char * 
             btn_cnt++;
         }
 
-        const lv_font_size_t font = lv_obj_get_style_text_font(mbox->btns, LV_PART_ITEMS);
+        const lv_font_t * font = lv_obj_get_style_text_font(mbox->btns, LV_PART_ITEMS);
         lv_coord_t btn_h = lv_font_get_line_height(font) + LV_DPI_DEF / 10;
         lv_obj_set_size(mbox->btns, btn_cnt * (2 * LV_DPI_DEF / 3), btn_h);
         lv_obj_set_style_max_width(mbox->btns, lv_pct(100), 0);

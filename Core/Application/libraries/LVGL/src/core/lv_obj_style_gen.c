@@ -536,10 +536,10 @@ void lv_obj_set_style_text_opa(struct _lv_obj_t * obj, lv_opa_t value, lv_style_
     lv_obj_set_local_style_prop(obj, LV_STYLE_TEXT_OPA, v, selector);
 }
 
-void lv_obj_set_style_text_font(struct _lv_obj_t * obj, const lv_font_size_t value, lv_style_selector_t selector)
+void lv_obj_set_style_text_font(struct _lv_obj_t * obj, const lv_font_t * value, lv_style_selector_t selector)
 {
     lv_style_value_t v = {
-        .num = value
+        .ptr = value
     };
     lv_obj_set_local_style_prop(obj, LV_STYLE_TEXT_FONT, v, selector);
 }

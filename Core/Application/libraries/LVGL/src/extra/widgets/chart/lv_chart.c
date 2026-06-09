@@ -348,6 +348,7 @@ lv_chart_series_t * lv_chart_add_series(lv_obj_t * obj, lv_color_t color, lv_cha
     lv_chart_series_t * ser = _lv_ll_ins_head(&chart->series_ll);
     LV_ASSERT_MALLOC(ser);
     if(ser == NULL) return NULL;
+    lv_memset_00(ser, sizeof(lv_chart_series_t));
 
     lv_coord_t def = LV_CHART_POINT_NONE;
 
@@ -365,9 +366,6 @@ lv_chart_series_t * lv_chart_add_series(lv_obj_t * obj, lv_color_t color, lv_cha
         return NULL;
     }
 
-    ser->start_point = 0;
-    ser->y_ext_buf_assigned = false;
-    ser->hidden = 0;
     ser->x_axis_sec = axis & LV_CHART_AXIS_SECONDARY_X ? 1 : 0;
     ser->y_axis_sec = axis & LV_CHART_AXIS_SECONDARY_Y ? 1 : 0;
 
@@ -681,6 +679,7 @@ static void lv_chart_destructor(const lv_obj_class_t * class_p, lv_obj_t * obj)
         ser = _lv_ll_get_head(&chart->series_ll);
 
         if(!ser->y_ext_buf_assigned) lv_mem_free(ser->y_points);
+        if(!ser->x_ext_buf_assigned && ser->x_points) lv_mem_free(ser->x_points);
 
         _lv_ll_remove(&chart->series_ll, ser);
         lv_mem_free(ser);
@@ -1474,7 +1473,7 @@ static void draw_y_ticks(lv_obj_t * obj, lv_draw_ctx_t * draw_ctx, lv_chart_axis
 
             /*reserve appropriate area*/
             lv_point_t size;
-            lv_txt_get_size(&size, part_draw_dsc.text, label_dsc.font_size, label_dsc.letter_space, label_dsc.line_space, LV_COORD_MAX,
+            lv_txt_get_size(&size, part_draw_dsc.text, label_dsc.font, label_dsc.letter_space, label_dsc.line_space, LV_COORD_MAX,
                             LV_TEXT_FLAG_NONE);
 
             /*set the area at some distance of the major tick len left of the tick*/
@@ -1547,7 +1546,7 @@ static void draw_x_ticks(lv_obj_t * obj, lv_draw_ctx_t * draw_ctx, lv_chart_axis
 
     if(axis == LV_CHART_AXIS_PRIMARY_X) {
         if(y_ofs > draw_ctx->clip_area->y2) return;
-        if(y_ofs + label_gap + label_dsc.font_size + t->major_len < draw_ctx->clip_area->y1) return;
+        if(y_ofs + label_gap + label_dsc.font->line_height + t->major_len < draw_ctx->clip_area->y1) return;
     }
 
     lv_draw_line_dsc_t line_dsc;
@@ -1612,7 +1611,7 @@ static void draw_x_ticks(lv_obj_t * obj, lv_draw_ctx_t * draw_ctx, lv_chart_axis
 
             /*reserve appropriate area*/
             lv_point_t size;
-            lv_txt_get_size(&size, part_draw_dsc.text, label_dsc.font_size, label_dsc.letter_space, label_dsc.line_space, LV_COORD_MAX,
+            lv_txt_get_size(&size, part_draw_dsc.text, label_dsc.font, label_dsc.letter_space, label_dsc.line_space, LV_COORD_MAX,
                             LV_TEXT_FLAG_NONE);
 
             /*set the area at some distance of the major tick len under of the tick*/

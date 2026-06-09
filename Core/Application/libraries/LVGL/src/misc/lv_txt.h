@@ -40,10 +40,14 @@ extern "C" {
  * Options for text rendering.
  */
 enum {
-    LV_TEXT_FLAG_NONE    = 0x00,
-    LV_TEXT_FLAG_RECOLOR = 0x01, /**< Enable parsing of recolor command*/
-    LV_TEXT_FLAG_EXPAND  = 0x02, /**< Ignore max-width to avoid automatic word wrapping*/
-    LV_TEXT_FLAG_FIT     = 0x04, /**< Max-width is already equal to the longest line. (Used to skip some calculation)*/
+    LV_TEXT_FLAG_NONE      = 0x00,
+    LV_TEXT_FLAG_RECOLOR   = 0x01, /**< Enable parsing of recolor command*/
+    LV_TEXT_FLAG_EXPAND    = 0x02, /**< Ignore max-width to avoid automatic word wrapping*/
+    LV_TEXT_FLAG_FIT       = 0x04, /**< Max-width is already equal to the longest line. (Used to skip some calculation)*/
+    LV_TEXT_FLAG_BREAK_ALL = 0x08, /**< To prevent overflow, insert breaks between any two characters.
+                                        Otherwise breaks are inserted at word boundaries, as configured via LV_TXT_BREAK_CHARS
+                                        or according to LV_TXT_LINE_BREAK_LONG_LEN, LV_TXT_LINE_BREAK_LONG_PRE_MIN_LEN,
+                                        and LV_TXT_LINE_BREAK_LONG_POST_MIN_LEN.*/
 };
 typedef uint8_t lv_text_flag_t;
 
@@ -80,7 +84,7 @@ typedef uint8_t lv_text_align_t;
  * @param max_width max width of the text (break the lines to fit this size). Set COORD_MAX to avoid
  * line breaks
  */
-void lv_txt_get_size(lv_point_t * size_res, const char * text, const lv_font_size_t font, lv_coord_t letter_space,
+void lv_txt_get_size(lv_point_t * size_res, const char * text, const lv_font_t * font, lv_coord_t letter_space,
                      lv_coord_t line_space, lv_coord_t max_width, lv_text_flag_t flag);
 
 /**
@@ -96,7 +100,7 @@ void lv_txt_get_size(lv_point_t * size_res, const char * text, const lv_font_siz
  * @return the index of the first char of the new line (in byte index not letter index. With UTF-8
  * they are different)
  */
-uint32_t _lv_txt_get_next_line(const char * txt, const lv_font_size_t font, lv_coord_t letter_space,
+uint32_t _lv_txt_get_next_line(const char * txt, const lv_font_t * font, lv_coord_t letter_space,
                                lv_coord_t max_width, lv_coord_t * used_width, lv_text_flag_t flag);
 
 /**
@@ -109,7 +113,7 @@ uint32_t _lv_txt_get_next_line(const char * txt, const lv_font_size_t font, lv_c
  * @param flags settings for the text from 'txt_flag_t' enum
  * @return length of a char_num long text
  */
-lv_coord_t lv_txt_get_width(const char * txt, uint32_t length, const lv_font_size_t font, lv_coord_t letter_space,
+lv_coord_t lv_txt_get_width(const char * txt, uint32_t length, const lv_font_t * font, lv_coord_t letter_space,
                             lv_text_flag_t flag);
 
 /**

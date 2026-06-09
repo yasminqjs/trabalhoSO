@@ -222,7 +222,7 @@ void lv_scr_load_anim(lv_obj_t * new_scr, lv_scr_load_anim_t anim_type, uint32_t
 {
 
     lv_disp_t * d = lv_obj_get_disp(new_scr);
-    lv_obj_t * act_scr = lv_scr_act();
+    lv_obj_t * act_scr = d->act_scr;
 
     if(act_scr == new_scr || d->scr_to_load == new_scr) {
         return;
@@ -230,14 +230,12 @@ void lv_scr_load_anim(lv_obj_t * new_scr, lv_scr_load_anim_t anim_type, uint32_t
 
     /*If an other screen load animation is in progress
      *make target screen loaded immediately. */
-    if(d->scr_to_load) {
+    if(d->scr_to_load && act_scr != d->scr_to_load) {
         lv_anim_del(d->scr_to_load, NULL);
         lv_obj_set_pos(d->scr_to_load, 0, 0);
         lv_obj_remove_local_style_prop(d->scr_to_load, LV_STYLE_OPA, 0);
 
-        if(d->del_prev) {
-            lv_obj_del(act_scr);
-        }
+        d->prev_scr = d->act_scr;
         act_scr = d->scr_to_load;
 
         scr_load_internal(d->scr_to_load);
@@ -494,7 +492,7 @@ static void scr_load_anim_start(lv_anim_t * a)
 {
     lv_disp_t * d = lv_obj_get_disp(a->var);
 
-    d->prev_scr = lv_scr_act();
+    d->prev_scr = d->act_scr;
     d->act_scr = a->var;
 
     lv_event_send(d->act_scr, LV_EVENT_SCREEN_LOAD_START, NULL);

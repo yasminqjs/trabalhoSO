@@ -44,7 +44,7 @@ void LV_ATTRIBUTE_FAST_MEM lv_draw_rect_dsc_init(lv_draw_rect_dsc_t * dsc)
     dsc->bg_grad.stops_count = 2;
     dsc->border_color = lv_color_black();
     dsc->shadow_color = lv_color_black();
-    //dsc->bg_img_symbol_font = LV_FONT_DEFAULT;
+    dsc->bg_img_symbol_font = LV_FONT_DEFAULT;
     dsc->bg_opa = LV_OPA_COVER;
     dsc->bg_img_opa = LV_OPA_COVER;
     dsc->outline_opa = LV_OPA_COVER;

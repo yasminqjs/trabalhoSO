@@ -311,10 +311,12 @@ void lv_label_get_letter_pos(const lv_obj_t * obj, uint32_t char_id, lv_point_t 
     lv_area_t txt_coords;
     lv_obj_get_content_coords(obj, &txt_coords);
 
+    const int32_t max_w = lv_area_get_width(&txt_coords);
+    const int32_t max_h = lv_area_get_height(&txt_coords);
+
     uint32_t line_start      = 0;
     uint32_t new_line_start  = 0;
-    lv_coord_t max_w         = lv_area_get_width(&txt_coords);
-    const lv_font_size_t font   = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+    const lv_font_t * font   = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
     lv_coord_t line_space = lv_obj_get_style_text_line_space(obj, LV_PART_MAIN);
     lv_coord_t letter_space = lv_obj_get_style_text_letter_space(obj, LV_PART_MAIN);
     lv_coord_t letter_height    = lv_font_get_line_height(font);
@@ -329,6 +331,9 @@ void lv_label_get_letter_pos(const lv_obj_t * obj, uint32_t char_id, lv_point_t 
 
     /*Search the line of the index letter*/;
     while(txt[new_line_start] != '\0') {
+        bool last_line = y + letter_height + line_space + letter_height > max_h;
+        if(last_line && label->long_mode == LV_LABEL_LONG_DOT) flag |= LV_TEXT_FLAG_BREAK_ALL;
+
         new_line_start += _lv_txt_get_next_line(&txt[line_start], font, letter_space, max_w, NULL, flag);
         if(byte_id < new_line_start || txt[new_line_start] == '\0')
             break; /*The line of 'index' letter begins at 'line_start'*/
@@ -412,8 +417,9 @@ uint32_t lv_label_get_letter_on(const lv_obj_t * obj, lv_point_t * pos_in)
     const char * txt         = lv_label_get_text(obj);
     uint32_t line_start      = 0;
     uint32_t new_line_start  = 0;
-    lv_coord_t max_w         = lv_area_get_width(&txt_coords);
-    const lv_font_size_t font   = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+    int32_t max_w            = lv_area_get_width(&txt_coords);
+    int32_t max_h            = lv_area_get_height(&txt_coords);
+    const lv_font_t * font   = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
     lv_coord_t line_space = lv_obj_get_style_text_line_space(obj, LV_PART_MAIN);
     lv_coord_t letter_space = lv_obj_get_style_text_letter_space(obj, LV_PART_MAIN);
     lv_coord_t letter_height    = lv_font_get_line_height(font);
@@ -430,6 +436,11 @@ uint32_t lv_label_get_letter_on(const lv_obj_t * obj, lv_point_t * pos_in)
 
     /*Search the line of the index letter*/;
     while(txt[line_start] != '\0') {
+        /*If dots will be shown, break the last visible line anywhere,
+         *not only at word boundaries.*/
+        bool last_line = y + letter_height + line_space + letter_height > max_h;
+        if(last_line && label->long_mode == LV_LABEL_LONG_DOT) flag |= LV_TEXT_FLAG_BREAK_ALL;
+
         new_line_start += _lv_txt_get_next_line(&txt[line_start], font, letter_space, max_w, NULL, flag);
 
         if(pos.y <= y + letter_height) {
@@ -532,8 +543,9 @@ bool lv_label_is_char_under_pos(const lv_obj_t * obj, lv_point_t * pos)
     lv_label_t * label     = (lv_label_t *)obj;
     uint32_t line_start      = 0;
     uint32_t new_line_start  = 0;
-    lv_coord_t max_w         = lv_area_get_width(&txt_coords);
-    const lv_font_size_t font   = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+    const int32_t max_w      = lv_area_get_width(&txt_coords);
+    const int32_t max_h      = lv_area_get_height(&txt_coords);
+    const lv_font_t * font   = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
     lv_coord_t line_space = lv_obj_get_style_text_line_space(obj, LV_PART_MAIN);
     lv_coord_t letter_space = lv_obj_get_style_text_letter_space(obj, LV_PART_MAIN);
     lv_coord_t letter_height    = lv_font_get_line_height(font);
@@ -548,6 +560,9 @@ bool lv_label_is_char_under_pos(const lv_obj_t * obj, lv_point_t * pos)
 
     /*Search the line of the index letter*/;
     while(txt[line_start] != '\0') {
+        bool last_line = y + letter_height + line_space + letter_height > max_h;
+        if(last_line && label->long_mode == LV_LABEL_LONG_DOT) flag |= LV_TEXT_FLAG_BREAK_ALL;
+
         new_line_start += _lv_txt_get_next_line(&txt[line_start], font, letter_space, max_w, NULL, flag);
 
         if(pos->y <= y + letter_height) break; /*The line is found (stored in 'line_start')*/
@@ -753,7 +768,7 @@ static void lv_label_event(const lv_obj_class_t * class_p, lv_event_t * e)
          * It happens if box_w + ofs_x > adw_w in the glyph.
          * To avoid this add some extra draw area.
          * font_h / 4 is an empirical value. */
-        const lv_font_size_t font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+        const lv_font_t * font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
         lv_coord_t font_h = lv_font_get_line_height(font);
         lv_event_set_ext_draw_size(e, font_h / 4);
     }
@@ -764,7 +779,7 @@ static void lv_label_event(const lv_obj_class_t * class_p, lv_event_t * e)
     else if(code == LV_EVENT_GET_SELF_SIZE) {
         lv_point_t size;
         lv_label_t * label = (lv_label_t *)obj;
-        const lv_font_size_t font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+        const lv_font_t * font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
         lv_coord_t letter_space = lv_obj_get_style_text_letter_space(obj, LV_PART_MAIN);
         lv_coord_t line_space = lv_obj_get_style_text_line_space(obj, LV_PART_MAIN);
         lv_text_flag_t flag = LV_TEXT_FLAG_NONE;
@@ -822,7 +837,7 @@ static void draw_main(lv_event_t * e)
     if((label->long_mode == LV_LABEL_LONG_SCROLL || label->long_mode == LV_LABEL_LONG_SCROLL_CIRCULAR) &&
        (label_draw_dsc.align == LV_TEXT_ALIGN_CENTER || label_draw_dsc.align == LV_TEXT_ALIGN_RIGHT)) {
         lv_point_t size;
-        lv_txt_get_size(&size, label->text, label_draw_dsc.font_size, label_draw_dsc.letter_space, label_draw_dsc.line_space,
+        lv_txt_get_size(&size, label->text, label_draw_dsc.font, label_draw_dsc.letter_space, label_draw_dsc.line_space,
                         LV_COORD_MAX, flag);
         if(size.x > lv_area_get_width(&txt_coords)) {
             label_draw_dsc.align = LV_TEXT_ALIGN_LEFT;
@@ -862,13 +877,13 @@ static void draw_main(lv_event_t * e)
 
     if(label->long_mode == LV_LABEL_LONG_SCROLL_CIRCULAR) {
         lv_point_t size;
-        lv_txt_get_size(&size, label->text, label_draw_dsc.font_size, label_draw_dsc.letter_space, label_draw_dsc.line_space,
+        lv_txt_get_size(&size, label->text, label_draw_dsc.font, label_draw_dsc.letter_space, label_draw_dsc.line_space,
                         LV_COORD_MAX, flag);
 
         /*Draw the text again on label to the original to make a circular effect */
         if(size.x > lv_area_get_width(&txt_coords)) {
             label_draw_dsc.ofs_x = label->offset.x + size.x +
-                                   lv_font_get_glyph_width(label_draw_dsc.font_size, ' ', ' ') * LV_LABEL_WAIT_CHAR_COUNT;
+                                   lv_font_get_glyph_width(label_draw_dsc.font, ' ', ' ') * LV_LABEL_WAIT_CHAR_COUNT;
             label_draw_dsc.ofs_y = label->offset.y;
 
             lv_draw_label(draw_ctx, &label_draw_dsc, &txt_coords, label->text, hint);
@@ -877,7 +892,7 @@ static void draw_main(lv_event_t * e)
         /*Draw the text again below the original to make a circular effect */
         if(size.y > lv_area_get_height(&txt_coords)) {
             label_draw_dsc.ofs_x = label->offset.x;
-            label_draw_dsc.ofs_y = label->offset.y + size.y + lv_font_get_line_height(label_draw_dsc.font_size);
+            label_draw_dsc.ofs_y = label->offset.y + size.y + lv_font_get_line_height(label_draw_dsc.font);
 
             lv_draw_label(draw_ctx, &label_draw_dsc, &txt_coords, label->text, hint);
         }
@@ -901,7 +916,7 @@ static void lv_label_refr_text(lv_obj_t * obj)
     lv_area_t txt_coords;
     lv_obj_get_content_coords(obj, &txt_coords);
     lv_coord_t max_w         = lv_area_get_width(&txt_coords);
-    const lv_font_size_t font   = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+    const lv_font_t * font   = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
     lv_coord_t line_space = lv_obj_get_style_text_line_space(obj, LV_PART_MAIN);
     lv_coord_t letter_space = lv_obj_get_style_text_letter_space(obj, LV_PART_MAIN);
 
@@ -1059,6 +1074,7 @@ static void lv_label_refr_text(lv_obj_t * obj)
             if(anim_template) {
                 a.act_time = anim_template->act_time;
                 a.repeat_delay = anim_template->repeat_delay;
+                a.repeat_cnt = anim_template->repeat_cnt;
             }
             else if(act_time < a.time) {
                 a.act_time = act_time;      /*To keep the old position when the label text is updated mid-scrolling*/
@@ -1086,6 +1102,7 @@ static void lv_label_refr_text(lv_obj_t * obj)
             if(anim_template) {
                 a.act_time = anim_template->act_time;
                 a.repeat_delay = anim_template->repeat_delay;
+                a.repeat_cnt = anim_template->repeat_cnt;
             }
             else if(act_time < a.time) {
                 a.act_time = act_time;      /*To keep the old position when the label text is updated mid-scrolling*/

@@ -65,7 +65,7 @@ void lv_style_set_arc_opa(lv_style_t * style, lv_opa_t value);
 void lv_style_set_arc_img_src(lv_style_t * style, const void * value);
 void lv_style_set_text_color(lv_style_t * style, lv_color_t value);
 void lv_style_set_text_opa(lv_style_t * style, lv_opa_t value);
-void lv_style_set_text_font(lv_style_t * style, const lv_font_size_t value);
+void lv_style_set_text_font(lv_style_t * style, const lv_font_t * value);
 void lv_style_set_text_letter_space(lv_style_t * style, lv_coord_t value);
 void lv_style_set_text_line_space(lv_style_t * style, lv_coord_t value);
 void lv_style_set_text_decor(lv_style_t * style, lv_text_decor_t value);

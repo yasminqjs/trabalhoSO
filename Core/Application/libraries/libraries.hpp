@@ -1,8 +1,8 @@
 #ifndef LIBRARIES_HPP_
 #define LIBRARIES_HPP_
 
-#include "lvgl/LvglCpp.hpp"
+#include "lvgl_port/lvgl_port.h"
 
-#include "modbus.hpp"
+#include "Modbus/modbus.hpp"
 
 #endif // LIBRARIES_HPP_

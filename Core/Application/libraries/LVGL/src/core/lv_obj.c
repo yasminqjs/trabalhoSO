@@ -42,6 +42,10 @@
     #include "../draw/nxp/pxp/lv_gpu_nxp_pxp.h"
 #endif
 
+#if LV_USE_NEMA_GFX
+    #include "../draw/nema_gfx/lv_draw_nema_gfx.h"
+#endif
+
 /*********************
  *      DEFINES
  *********************/
@@ -82,9 +86,6 @@ const lv_obj_class_t lv_obj_class = {
     .base_class = NULL,
 };
 
-extern void initTTfont();
-
-
 /**********************
  *      MACROS
  **********************/
@@ -97,7 +98,6 @@ bool lv_is_initialized(void)
 {
     return lv_initialized;
 }
-
 
 void lv_init(void)
 {
@@ -122,9 +122,6 @@ void lv_init(void)
 
     lv_draw_init();
 
-    initTTfont();
-
-
 #if LV_USE_GPU_STM32_DMA2D
     /*Initialize DMA2D GPU*/
     lv_draw_stm32_dma2d_init();
@@ -142,6 +139,11 @@ void lv_init(void)
 
 #if LV_USE_GPU_NXP_PXP && LV_USE_GPU_NXP_PXP_AUTO_INIT
     PXP_COND_STOP(!lv_gpu_nxp_pxp_init(), "PXP init failed.");
+#endif
+
+#if LV_USE_NEMA_GFX
+    /*Initialize NEMA GPU*/
+    lv_draw_nema_gfx_init();
 #endif
 
     _lv_obj_style_init();
@@ -191,6 +193,8 @@ void lv_init(void)
 #if LV_LOG_LEVEL == LV_LOG_LEVEL_TRACE
     LV_LOG_WARN("Log level is set to 'Trace' which makes LVGL much slower");
 #endif
+
+    lv_extra_init();
 
     lv_initialized = true;
 

@@ -98,25 +98,23 @@ void lv_obj_init_draw_rect_dsc(lv_obj_t * obj, uint32_t part, lv_draw_rect_dsc_t
         }
     }
 
-//    if(draw_dsc->bg_img_opa != LV_OPA_TRANSP) {
-//        draw_dsc->bg_img_src = lv_obj_get_style_bg_img_src(obj, part);
-//        if(draw_dsc->bg_img_src) {
-//            draw_dsc->bg_img_opa = lv_obj_get_style_bg_img_opa(obj, part);
-//            if(draw_dsc->bg_img_opa > LV_OPA_MIN)
-//            {
-//                if(lv_img_src_get_type(draw_dsc->bg_img_src) == LV_IMG_SRC_SYMBOL)
-//                {
-//                    draw_dsc->bg_img_symbol_font = lv_obj_get_style_text_font(obj, part);
-//                    draw_dsc->bg_img_recolor = lv_obj_get_style_text_color_filtered(obj, part);
-//                }
-//                else {
-//                    draw_dsc->bg_img_recolor = lv_obj_get_style_bg_img_recolor_filtered(obj, part);
-//                    draw_dsc->bg_img_recolor_opa = lv_obj_get_style_bg_img_recolor_opa(obj, part);
-//                    draw_dsc->bg_img_tiled = lv_obj_get_style_bg_img_tiled(obj, part);
-//                }
-//            }
-//        }
-//    }
+    if(draw_dsc->bg_img_opa != LV_OPA_TRANSP) {
+        draw_dsc->bg_img_src = lv_obj_get_style_bg_img_src(obj, part);
+        if(draw_dsc->bg_img_src) {
+            draw_dsc->bg_img_opa = lv_obj_get_style_bg_img_opa(obj, part);
+            if(draw_dsc->bg_img_opa > LV_OPA_MIN) {
+                if(lv_img_src_get_type(draw_dsc->bg_img_src) == LV_IMG_SRC_SYMBOL) {
+                    draw_dsc->bg_img_symbol_font = lv_obj_get_style_text_font(obj, part);
+                    draw_dsc->bg_img_recolor = lv_obj_get_style_text_color_filtered(obj, part);
+                }
+                else {
+                    draw_dsc->bg_img_recolor = lv_obj_get_style_bg_img_recolor_filtered(obj, part);
+                    draw_dsc->bg_img_recolor_opa = lv_obj_get_style_bg_img_recolor_opa(obj, part);
+                    draw_dsc->bg_img_tiled = lv_obj_get_style_bg_img_tiled(obj, part);
+                }
+            }
+        }
+    }
 
     if(draw_dsc->shadow_opa) {
         draw_dsc->shadow_width = lv_obj_get_style_shadow_width(obj, part);
@@ -213,7 +211,7 @@ void lv_obj_init_draw_label_dsc(lv_obj_t * obj, uint32_t part, lv_draw_label_dsc
     if(part != LV_PART_MAIN) draw_dsc->blend_mode = lv_obj_get_style_blend_mode(obj, part);
 #endif
 
-    draw_dsc->font_size = lv_obj_get_style_text_font(obj, part);
+    draw_dsc->font = lv_obj_get_style_text_font(obj, part);
 
 #if LV_USE_BIDI
     draw_dsc->bidi_dir = lv_obj_get_style_base_dir(obj, LV_PART_MAIN);

@@ -513,7 +513,7 @@ static void draw_ticks_and_labels(lv_obj_t * obj, lv_draw_ctx_t * draw_ctx, cons
                 lv_event_send(obj, LV_EVENT_DRAW_PART_BEGIN, &part_draw_dsc);
 
                 lv_point_t label_size;
-                lv_txt_get_size(&label_size, part_draw_dsc.text, label_dsc_tmp.font_size, label_dsc_tmp.letter_space,
+                lv_txt_get_size(&label_size, part_draw_dsc.text, label_dsc_tmp.font, label_dsc_tmp.letter_space,
                                 label_dsc_tmp.line_space,
                                 LV_COORD_MAX, LV_TEXT_FLAG_NONE);
 

@@ -16,6 +16,8 @@
 #include "../misc/lv_math.h"
 #include "../misc/lv_gc.h"
 #include "../draw/lv_draw.h"
+#include "../font/lv_font_fmt_txt.h"
+#include "../extra/others/snapshot/lv_snapshot.h"
 
 #if LV_USE_PERF_MONITOR || LV_USE_MEM_MONITOR
     #include "../widgets/lv_label.h"
@@ -351,7 +353,7 @@ void _lv_disp_refr_timer(lv_timer_t * tmr)
     }
 
     lv_mem_buf_free_all();
-    //_lv_font_clean_up_fmt_txt();
+    _lv_font_clean_up_fmt_txt();
 
 #if LV_DRAW_COMPLEX
     _lv_draw_mask_cleanup();
@@ -963,6 +965,10 @@ void refr_obj(lv_draw_ctx_t * draw_ctx, lv_obj_t * obj)
 {
     /*Do not refresh hidden objects*/
     if(lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN)) return;
+
+    /*Do not refresh invisible objects */
+    if(lv_obj_get_style_opa(obj, LV_PART_MAIN) <= LV_OPA_MIN) return;
+
     lv_layer_type_t layer_type = _lv_obj_get_layer_type(obj);
     if(layer_type == LV_LAYER_TYPE_NONE) {
         lv_obj_redraw(draw_ctx, obj);

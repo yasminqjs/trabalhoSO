@@ -24,7 +24,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "lvgl_port.h"       /* porte LVGL: display LTDC/DMA2D + touch FT5336 */
+#include "Application.hpp"   /* orquestrador: fila + tasks dos sensores */
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -1655,6 +1656,21 @@ void StartDefaultTask(void const * argument)
   /* init code for USB_HOST */
   MX_USB_HOST_Init();
   /* USER CODE BEGIN 5 */
+
+  /* Inicializa o LVGL e os drivers de display/touch da Discovery.
+   * Deve vir ANTES de Application_Start, pois a DashboardTask cria
+   * objetos LVGL. (LTDC, DMA2D, FMC/SDRAM e I2C3 já foram inicializados
+   * em main() pelo CubeMX.) */
+  lvgl_port_init();
+
+  /* Cria a fila compartilhada e dá start nas 3 tasks
+   * (Rainfall, WindSpeed e Dashboard).
+   * Ajuste o handle de UART e o pino DE/RE do RS-485 conforme seu hardware. */
+  Application_Start(&hi2c1,            /* sensor de chuva (I2C)            */
+                    &huart6,           /* barramento Modbus (UART)        */
+                    GPIOG,             /* porta do pino DE/RE do RS-485   */
+                    GPIO_PIN_9);       /* pino  do pino DE/RE do RS-485   */
+
   /* Infinite loop */
   for(;;)
   {

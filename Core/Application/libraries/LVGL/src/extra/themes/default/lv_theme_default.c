@@ -643,7 +643,7 @@ static void style_init(void)
  **********************/
 
 lv_theme_t * lv_theme_default_init(lv_disp_t * disp, lv_color_t color_primary, lv_color_t color_secondary, bool dark,
-                                   const lv_font_size_t font)
+                                   const lv_font_t * font)
 {
 
     /*This trick is required only to avoid the garbage collection of

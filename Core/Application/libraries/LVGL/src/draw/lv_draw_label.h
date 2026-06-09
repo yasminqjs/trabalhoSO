@@ -28,7 +28,7 @@ extern "C" {
  **********************/
 
 typedef struct {
-    lv_font_size_t font_size;
+    const lv_font_t * font;
     uint32_t sel_start;
     uint32_t sel_end;
     lv_color_t color;

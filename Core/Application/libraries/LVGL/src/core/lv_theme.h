@@ -35,9 +35,9 @@ typedef struct _lv_theme_t {
     struct _lv_disp_t * disp;
     lv_color_t color_primary;
     lv_color_t color_secondary;
-    lv_font_size_t font_small;
-    lv_font_size_t font_normal;
-    lv_font_size_t font_large;
+    const lv_font_t * font_small;
+    const lv_font_t * font_normal;
+    const lv_font_t * font_large;
     uint32_t flags;                 /*Any custom flag used by the theme*/
 } lv_theme_t;
 
@@ -80,20 +80,20 @@ void lv_theme_set_apply_cb(lv_theme_t * theme, lv_theme_apply_cb_t apply_cb);
  * @param obj pointer to an object
  * @return pointer to the font
  */
-const lv_font_size_t lv_theme_get_font_small(lv_obj_t * obj);
+const lv_font_t * lv_theme_get_font_small(lv_obj_t * obj);
 /**
  * Get the normal font of the theme
  * @param obj pointer to an object
  * @return pointer to the font
  */
-const lv_font_size_t lv_theme_get_font_normal(lv_obj_t * obj);
+const lv_font_t * lv_theme_get_font_normal(lv_obj_t * obj);
 
 /**
  * Get the subtitle font of the theme
  * @param obj pointer to an object
  * @return pointer to the font
  */
-const lv_font_size_t lv_theme_get_font_large(lv_obj_t * obj);
+const lv_font_t * lv_theme_get_font_large(lv_obj_t * obj);
 
 /**
  * Get the primary color of the theme

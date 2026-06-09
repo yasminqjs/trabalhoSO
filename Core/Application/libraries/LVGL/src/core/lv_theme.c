@@ -77,19 +77,19 @@ void lv_theme_set_apply_cb(lv_theme_t * theme, lv_theme_apply_cb_t apply_cb)
     theme->apply_cb = apply_cb;
 }
 
-const lv_font_size_t lv_theme_get_font_small(lv_obj_t * obj)
+const lv_font_t * lv_theme_get_font_small(lv_obj_t * obj)
 {
     lv_theme_t * th = lv_theme_get_from_obj(obj);
     return th ? th->font_small : LV_FONT_DEFAULT;
 }
 
-const lv_font_size_t lv_theme_get_font_normal(lv_obj_t * obj)
+const lv_font_t * lv_theme_get_font_normal(lv_obj_t * obj)
 {
     lv_theme_t * th = lv_theme_get_from_obj(obj);
     return th ? th->font_normal : LV_FONT_DEFAULT;
 }
 
-const lv_font_size_t lv_theme_get_font_large(lv_obj_t * obj)
+const lv_font_t * lv_theme_get_font_large(lv_obj_t * obj)
 {
     lv_theme_t * th = lv_theme_get_from_obj(obj);
     return th ? th->font_large : LV_FONT_DEFAULT;

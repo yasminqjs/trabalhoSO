@@ -23,7 +23,7 @@
 typedef struct {
     lv_span_t * span;
     const char * txt;
-    lv_font_size_t font_size;
+    const lv_font_t * font;
     uint16_t   bytes;
     lv_coord_t txt_w;
     lv_coord_t line_h;
@@ -44,7 +44,7 @@ static void lv_spangroup_event(const lv_obj_class_t * class_p, lv_event_t * e);
 static void draw_main(lv_event_t * e);
 static void refresh_self_size(lv_obj_t * obj);
 
-static lv_font_size_t lv_span_get_style_text_font(lv_obj_t * par, lv_span_t * span);
+static const lv_font_t * lv_span_get_style_text_font(lv_obj_t * par, lv_span_t * span);
 static lv_coord_t lv_span_get_style_text_letter_space(lv_obj_t * par, lv_span_t * span);
 static lv_color_t lv_span_get_style_text_color(lv_obj_t * par, lv_span_t * span);
 static lv_opa_t lv_span_get_style_text_opa(lv_obj_t * par, lv_span_t * span);
@@ -53,7 +53,7 @@ static int32_t lv_span_get_style_text_decor(lv_obj_t * par, lv_span_t * span);
 
 static inline void span_text_check(const char ** text);
 static void lv_draw_span(lv_obj_t * obj, lv_draw_ctx_t * draw_ctx);
-static bool lv_txt_get_snippet(const char * txt, const lv_font_size_t font, lv_coord_t letter_space,
+static bool lv_txt_get_snippet(const char * txt, const lv_font_t * font, lv_coord_t letter_space,
                                lv_coord_t max_width, lv_text_flag_t flag, lv_coord_t * use_width,
                                uint32_t * end_ofs);
 
@@ -346,7 +346,7 @@ lv_coord_t lv_spangroup_get_max_line_h(lv_obj_t * obj)
     lv_coord_t max_line_h = 0;
     lv_span_t * cur_span;
     _LV_LL_READ(&spans->child_ll, cur_span) {
-        const lv_font_size_t font = lv_span_get_style_text_font(obj, cur_span);
+        const lv_font_t * font = lv_span_get_style_text_font(obj, cur_span);
         lv_coord_t line_h = lv_font_get_line_height(font);
         if(line_h > max_line_h) {
             max_line_h = line_h;
@@ -369,7 +369,7 @@ uint32_t lv_spangroup_get_expand_width(lv_obj_t * obj, uint32_t max_width)
     lv_span_t * cur_span;
     lv_coord_t letter_space = 0;
     _LV_LL_READ(&spans->child_ll, cur_span) {
-        const lv_font_size_t font = lv_span_get_style_text_font(obj, cur_span);
+        const lv_font_t * font = lv_span_get_style_text_font(obj, cur_span);
         letter_space = lv_span_get_style_text_letter_space(obj, cur_span);
         uint32_t j = 0;
         const char * cur_txt = cur_span->txt;
@@ -438,15 +438,15 @@ lv_coord_t lv_spangroup_get_expand_height(lv_obj_t * obj, lv_coord_t width)
             /* init span info to snippet. */
             if(cur_txt_ofs == 0) {
                 snippet.span = cur_span;
-                snippet.font_size = lv_span_get_style_text_font(obj, cur_span);
+                snippet.font = lv_span_get_style_text_font(obj, cur_span);
                 snippet.letter_space = lv_span_get_style_text_letter_space(obj, cur_span);
-                snippet.line_h = lv_font_get_line_height(snippet.font_size) + line_space;
+                snippet.line_h = lv_font_get_line_height(snippet.font) + line_space;
             }
 
             /* get current span text line info */
             uint32_t next_ofs = 0;
             lv_coord_t use_width = 0;
-            bool isfill = lv_txt_get_snippet(&cur_txt[cur_txt_ofs], snippet.font_size, snippet.letter_space,
+            bool isfill = lv_txt_get_snippet(&cur_txt[cur_txt_ofs], snippet.font, snippet.letter_space,
                                              max_w, txt_flag, &use_width, &next_ofs);
 
             /* break word deal width */
@@ -596,7 +596,7 @@ static void draw_main(lv_event_t * e)
 /**
  * @return true for txt fill the max_width.
  */
-static bool lv_txt_get_snippet(const char * txt, const lv_font_size_t font,
+static bool lv_txt_get_snippet(const char * txt, const lv_font_t * font,
                                lv_coord_t letter_space, lv_coord_t max_width, lv_text_flag_t flag,
                                lv_coord_t * use_width, uint32_t * end_ofs)
 {
@@ -609,7 +609,7 @@ static bool lv_txt_get_snippet(const char * txt, const lv_font_size_t font,
     uint32_t ofs = _lv_txt_get_next_line(txt, font, letter_space, max_width, use_width, flag);
     *end_ofs = ofs;
 
-    if(txt[ofs] == '\0' && *use_width < max_width) {
+    if(txt[ofs] == '\0' && *use_width < max_width && !(ofs && (txt[ofs - 1] == '\n' || txt[ofs - 1] == '\r'))) {
         return false;
     }
     else {
@@ -643,16 +643,16 @@ static void lv_snippet_clear(void)
     snippet_stack.index = 0;
 }
 
-static lv_font_size_t lv_span_get_style_text_font(lv_obj_t * par, lv_span_t * span)
+static const lv_font_t * lv_span_get_style_text_font(lv_obj_t * par, lv_span_t * span)
 {
-    lv_font_size_t font;
+    const lv_font_t * font;
     lv_style_value_t value;
     lv_res_t res = lv_style_get_prop(&span->style, LV_STYLE_TEXT_FONT, &value);
     if(res != LV_RES_OK) {
         font = lv_obj_get_style_text_font(par, LV_PART_MAIN);
     }
     else {
-        font = (const lv_font_size_t)value.num;
+        font = (const lv_font_t *)value.ptr;
     }
     return font;
 }
@@ -821,15 +821,15 @@ static void lv_draw_span(lv_obj_t * obj, lv_draw_ctx_t * draw_ctx)
             /* init span info to snippet. */
             if(cur_txt_ofs == 0) {
                 snippet.span = cur_span;
-                snippet.font_size = lv_span_get_style_text_font(obj, cur_span);
+                snippet.font = lv_span_get_style_text_font(obj, cur_span);
                 snippet.letter_space = lv_span_get_style_text_letter_space(obj, cur_span);
-                snippet.line_h = lv_font_get_line_height(snippet.font_size) + line_space;
+                snippet.line_h = lv_font_get_line_height(snippet.font) + line_space;
             }
 
             /* get current span text line info */
             uint32_t next_ofs = 0;
             lv_coord_t use_width = 0;
-            bool isfill = lv_txt_get_snippet(&cur_txt[cur_txt_ofs], snippet.font_size, snippet.letter_space,
+            bool isfill = lv_txt_get_snippet(&cur_txt[cur_txt_ofs], snippet.font, snippet.letter_space,
                                              max_w, txt_flag, &use_width, &next_ofs);
 
             if(isfill) {
@@ -857,7 +857,7 @@ static void lv_draw_span(lv_obj_t * obj, lv_draw_ctx_t * draw_ctx)
             cur_txt_ofs += next_ofs;
             if(max_line_h < snippet.line_h) {
                 max_line_h = snippet.line_h;
-                max_baseline = 3;
+                max_baseline = snippet.font->base_line;
             }
 
             lv_snippet_push(&snippet);
@@ -888,7 +888,7 @@ static void lv_draw_span(lv_obj_t * obj, lv_draw_ctx_t * draw_ctx)
             if(txt_pos.y + max_line_h + next_line_h - line_space > coords.y2 + 1) { /* for overflow if is end line. */
                 if(last_snippet->txt[last_snippet->bytes] != '\0') {
                     last_snippet->bytes = strlen(last_snippet->txt);
-                    last_snippet->txt_w = lv_txt_get_width(last_snippet->txt, last_snippet->bytes, last_snippet->font_size,
+                    last_snippet->txt_w = lv_txt_get_width(last_snippet->txt, last_snippet->bytes, last_snippet->font,
                                                            last_snippet->letter_space, txt_flag);
                 }
                 ellipsis_valid = spans->overflow == LV_SPAN_OVERFLOW_ELLIPSIS ? true : false;
@@ -928,10 +928,10 @@ static void lv_draw_span(lv_obj_t * obj, lv_draw_ctx_t * draw_ctx)
 
             lv_point_t pos;
             pos.x = txt_pos.x;
-            pos.y = txt_pos.y + max_line_h - pinfo->line_h - (max_baseline - 3);
+            pos.y = txt_pos.y + max_line_h - pinfo->line_h - (max_baseline - pinfo->font->base_line);
             label_draw_dsc.color = lv_span_get_style_text_color(obj, pinfo->span);
             label_draw_dsc.opa = lv_span_get_style_text_opa(obj, pinfo->span);
-            label_draw_dsc.font_size = lv_span_get_style_text_font(obj, pinfo->span);
+            label_draw_dsc.font = lv_span_get_style_text_font(obj, pinfo->span);
             label_draw_dsc.blend_mode = lv_span_get_style_text_blend_mode(obj, pinfo->span);
             if(obj_opa < LV_OPA_MAX) {
                 label_draw_dsc.opa = (uint16_t)((uint16_t)label_draw_dsc.opa * obj_opa) >> 8;
@@ -942,7 +942,7 @@ static void lv_draw_span(lv_obj_t * obj, lv_draw_ctx_t * draw_ctx)
             uint16_t dot_letter_w = 0;
             uint16_t dot_width = 0;
             if(ellipsis_valid) {
-                dot_letter_w = lv_font_get_glyph_width(pinfo->font_size, '.', '.');
+                dot_letter_w = lv_font_get_glyph_width(pinfo->font, '.', '.');
                 dot_width = dot_letter_w * 3;
             }
             lv_coord_t ellipsis_width = coords.x1 + max_width - dot_width;
@@ -955,7 +955,7 @@ static void lv_draw_span(lv_obj_t * obj, lv_draw_ctx_t * draw_ctx)
                 }
                 uint32_t letter      = _lv_txt_encoded_next(bidi_txt, &j);
                 uint32_t letter_next = _lv_txt_encoded_next(&bidi_txt[j], NULL);
-                int32_t letter_w = lv_font_get_glyph_width(pinfo->font_size, letter, letter_next);
+                int32_t letter_w = lv_font_get_glyph_width(pinfo->font, letter, letter_next);
 
                 /* skip invalid fields */
                 if(pos.x + letter_w + pinfo->letter_space < clip_area.x1) {
@@ -989,7 +989,7 @@ static void lv_draw_span(lv_obj_t * obj, lv_draw_ctx_t * draw_ctx)
                 lv_draw_line_dsc_t line_dsc;
                 lv_draw_line_dsc_init(&line_dsc);
                 line_dsc.color = label_draw_dsc.color;
-                line_dsc.width = 1;
+                line_dsc.width = label_draw_dsc.font->underline_thickness ? pinfo->font->underline_thickness : 1;
                 line_dsc.opa = label_draw_dsc.opa;
                 line_dsc.blend_mode = label_draw_dsc.blend_mode;
 
@@ -1007,7 +1007,7 @@ static void lv_draw_span(lv_obj_t * obj, lv_draw_ctx_t * draw_ctx)
                     lv_point_t p1;
                     lv_point_t p2;
                     p1.x = txt_pos.x;
-                    p1.y = pos.y + pinfo->line_h - line_space - 3 - 1;
+                    p1.y = pos.y + pinfo->line_h - line_space - pinfo->font->base_line - pinfo->font->underline_position;
                     p2.x = pos.x;
                     p2.y = p1.y;
                     lv_draw_line(draw_ctx, &line_dsc, &p1, &p2);

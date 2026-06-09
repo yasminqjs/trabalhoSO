@@ -6,13 +6,17 @@
 #ifndef LVGL_H
 #define LVGL_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /***************************
  * CURRENT VERSION OF LVGL
  ***************************/
 #define LVGL_VERSION_MAJOR 8
 #define LVGL_VERSION_MINOR 4
-#define LVGL_VERSION_PATCH 0
-#define LVGL_VERSION_INFO ""
+#define LVGL_VERSION_PATCH 1
+#define LVGL_VERSION_INFO "dev"
 
 /*********************
  *      INCLUDES
@@ -36,6 +40,8 @@
 #include "src/core/lv_theme.h"
 
 #include "src/font/lv_font.h"
+#include "src/font/lv_font_loader.h"
+#include "src/font/lv_font_fmt_txt.h"
 
 #include "src/widgets/lv_arc.h"
 #include "src/widgets/lv_btn.h"
@@ -107,22 +113,26 @@
 
 static inline int lv_version_major(void)
 {
-  return LVGL_VERSION_MAJOR;
+    return LVGL_VERSION_MAJOR;
 }
 
 static inline int lv_version_minor(void)
 {
-  return LVGL_VERSION_MINOR;
+    return LVGL_VERSION_MINOR;
 }
 
 static inline int lv_version_patch(void)
 {
-  return LVGL_VERSION_PATCH;
+    return LVGL_VERSION_PATCH;
 }
 
-static inline const char* lv_version_info(void)
+static inline const char *lv_version_info(void)
 {
-  return LVGL_VERSION_INFO;
+    return LVGL_VERSION_INFO;
 }
+
+#ifdef __cplusplus
+} /*extern "C"*/
+#endif
 
 #endif /*LVGL_H*/

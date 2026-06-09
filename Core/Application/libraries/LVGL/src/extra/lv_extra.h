@@ -15,6 +15,8 @@ extern "C" {
  *********************/
 
 #include "layouts/lv_layouts.h"
+#include "libs/lv_libs.h"
+#include "others/lv_others.h"
 #include "themes/lv_themes.h"
 #include "widgets/lv_widgets.h"
 
@@ -29,6 +31,11 @@ extern "C" {
 /**********************
  * GLOBAL PROTOTYPES
  **********************/
+
+/**
+ * Initialize the extra components
+ */
+void lv_extra_init(void);
 
 /**********************
  *      MACROS
