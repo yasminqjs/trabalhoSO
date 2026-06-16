@@ -1,0 +1,3 @@
+../Core/Applications/devices/mh_sensor/mh.c:8:6:MH_Init	1
+../Core/Applications/devices/mh_sensor/mh.c:17:9:MH_Read	2
+../Core/Applications/devices/mh_sensor/mh.c:23:6:MH_Task	1

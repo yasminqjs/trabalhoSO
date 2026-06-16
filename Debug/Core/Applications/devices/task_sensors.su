@@ -1,0 +1,2 @@
+../Core/Applications/devices/task_sensors.c:11:6:TaskSensors_Init	16	static
+../Core/Applications/devices/task_sensors.c:17:6:TaskSensors_Run	16	static

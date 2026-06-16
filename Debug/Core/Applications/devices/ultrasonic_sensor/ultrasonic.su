@@ -1,0 +1,5 @@
+../Core/Applications/devices/ultrasonic_sensor/ultrasonic.c:15:13:delay_us	16	static
+../Core/Applications/devices/ultrasonic_sensor/ultrasonic.c:21:14:filter_add	24	static
+../Core/Applications/devices/ultrasonic_sensor/ultrasonic.c:32:6:Ultrasonic_Init	48	static
+../Core/Applications/devices/ultrasonic_sensor/ultrasonic.c:62:7:Ultrasonic_Read_cm	24	static
+../Core/Applications/devices/ultrasonic_sensor/ultrasonic.c:94:6:Ultrasonic_Task	24	static
